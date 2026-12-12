@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05080a">
+<title>Blog — Wiktor Zaremba</title>
+<meta name="description" content="Writeupy, notatki z badań, PoC i analizy bezpieczeństwa ofensywnego.">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="brand" href="/">WZ<b>//</b>SECURITY</a>
+    <div class="navlinks">
+      <a href="/">Home</a>
+      <a href="/cv.html">CV</a>
+      <a href="/portfolio.html">Portfolio</a>
+      <a href="/blog.html" aria-current="page">Blog</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section>
+    <div class="sec-head"><span class="sec-num">01 //</span><h2>Blog</h2></div>
+    <p class="lead-muted">Writeupy z badań, notatki techniczne, PoC i analizy. Publikuję to co da się opublikować bez NDA.</p>
+
+    <div class="post-list">
+      <article class="post-card reveal">
+        <a href="/blog/c2-agent-defender-bypass.html">
+          <time datetime="2026-12-10">2026-12-10</time>
+          <h3>Custom C2 Agent — 31/31 Defender Rules Bypassed</h3>
+          <p>Jak zbudowałem PIC agenta w Crystal Palace z DFR (ror13), bez importów i bez CRT. Pełny bypass Defendera w trybie maximum protection.</p>
+          <div class="tags">
+            <span class="tag">C2</span><span class="tag">PIC</span><span class="tag">Defender</span><span class="tag">Crystal Palace</span>
+          </div>
+        </a>
+      </article>
+
+      <article class="post-card reveal">
+        <a href="/blog/tron-dao-dos.html">
+          <time datetime="2026-11-22">2026-11-22</time>
+          <h3>Tron DAO — Unbounded Resource Consumption (ModExp, BatchValidateSign)</h3>
+          <p>Analiza high-severity DoS w silniku smart kontraktów. Jak doszedłem do wektora, jak zbudowałem PoC, jak zgłosiłem.</p>
+          <div class="tags">
+            <span class="tag">Web3</span><span class="tag">DoS</span><span class="tag">Bug Bounty</span>
+          </div>
+        </a>
+      </article>
+
+      <article class="post-card reveal">
+        <a href="/blog/bof-ai-generator.html">
+          <time datetime="2026-11-05">2026-11-05</time>
+          <h3>AI-powered BOF Generator — LLM pipeline do Beacon Object Files</h3>
+          <p>Jak zbudowałem pipeline generujący low-level C BOF-y. Prompt engineering, walidacja, kompilacja, testy na żywym C2.</p>
+          <div class="tags">
+            <span class="tag">LLM</span><span class="tag">BOF</span><span class="tag">COFF</span><span class="tag">MCP</span>
+          </div>
+        </a>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer><div>© <span id="yr"></span> Wiktor Zaremba — red team · malware dev · AI security</div></footer>
+<script src="/assets/main.js" defer></script>
+</body>
+</html>
