@@ -25,128 +25,127 @@
     <div class="sec-head"><span class="sec-num">//</span><h2>Curriculum Vitae</h2></div>
     <p class="lead-muted">Print / PDF version: <b>Ctrl+P → Save as PDF</b> (print stylesheet is ready).</p>
 
+    <!-- HEADER -->
     <article class="card reveal">
       <div class="card-top">
         <h3>Wiktor Zaremba</h3>
         <span class="when">Red Team Operator · Malware Developer · AI Security</span>
       </div>
-      <div class="org">Szczecin, Poland · w.zaremba2005@gmail.com · github.com/wzaremba2005-pixel</div>
+      <div class="org">Szczecin, Poland · w.zaremba2005@gmail.com · <a href="https://wiktor-zaremba-security.com" target="_blank" style="color:var(--green);text-decoration:none;">wiktor-zaremba-security.com</a></div>
+      <div class="tags" style="margin-top:14px">
+        <a href="https://github.com/wzaremba2005-pixel" target="_blank" class="tag" style="text-decoration:none;">GitHub</a>
+        <a href="https://www.linkedin.com/in/wiktor-zaremba" target="_blank" class="tag" style="text-decoration:none;">LinkedIn</a>
+        <a href="https://hackerone.com/zle00" target="_blank" class="tag" style="text-decoration:none;">HackerOne</a>
+        <a href="https://profile.hackthebox.com/profile/019cedac-8c51-71ac-9e67-fe71f3925c61" target="_blank" class="tag" style="text-decoration:none;">HackTheBox</a>
+        <a href="https://tryhackme.com/p/w.zaremba2005" target="_blank" class="tag" style="text-decoration:none;">TryHackMe</a>
+      </div>
     </article>
 
-    <div class="sec-head" style="margin-top:48px"><span class="sec-num">01 //</span><h2>Experience</h2></div>
+    <!-- SUMMARY -->
+    <div class="sec-head" style="margin-top:48px"><span class="sec-num">01 //</span><h2>Summary</h2></div>
+    <article class="card reveal">
+      <p style="font-size:.95rem;line-height:1.7;color:var(--text)">Offensive security researcher and Red Team operator focused on Windows internals, custom C2/BOF tooling, AV/EDR evasion, Active Directory &amp; Azure/Entra ID exploitation, AI security, and source-code vulnerability research. Holder of CRTO and multiple completed Hack The Box Pro Labs and Academy paths, backed by custom R&amp;D tooling, local RAG/LLM workflows, and reproducible vulnerability reports across web, cloud, CI/CD, and blockchain/VM systems.</p>
+    </article>
+
+    <!-- EXPERIENCE -->
+    <div class="sec-head" style="margin-top:48px"><span class="sec-num">02 //</span><h2>Experience &amp; Research</h2></div>
     <div class="stack">
       <article class="card reveal">
-        <div class="card-top"><h3>Bug Bounty Researcher — Independent</h3><span class="when">2024 – Present · Remote</span></div>
-        <div class="org">HackerOne (zle00)</div>
-        <p>Disclosed vulnerabilities across government, Web3 and enterprise targets. Full workflow: reconnaissance, PoC development, step-by-step reproduction, impact analysis.</p>
-        <div class="sub" style="margin-top:16px;display:grid;gap:14px">
-          <div class="sub-item" style="border-left:1px solid var(--border);padding-left:16px">
-            <h4 style="font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;color:var(--green);text-transform:uppercase;margin-bottom:6px">U.S. Department of State</h4>
-            <ul style="list-style:none;display:grid;gap:6px">
-              <li style="padding-left:18px;position:relative;font-size:.9rem;color:#a7bac5"><span style="position:absolute;left:0;color:var(--green)">▸</span> SAML authentication bypass</li>
-              <li style="padding-left:18px;position:relative;font-size:.9rem;color:#a7bac5"><span style="position:absolute;left:0;color:var(--green)">▸</span> XML External Entity (XXE) injection</li>
-              <li style="padding-left:18px;position:relative;font-size:.9rem;color:#a7bac5"><span style="position:absolute;left:0;color:var(--green)">▸</span> Hardcoded credentials / secrets leakage</li>
-              <li style="padding-left:18px;position:relative;font-size:.9rem;color:#a7bac5"><span style="position:absolute;left:0;color:var(--green)">▸</span> Information disclosure</li>
-            </ul>
-          </div>
-          <div class="sub-item" style="border-left:1px solid var(--border);padding-left:16px">
-            <h4 style="font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;color:var(--green);text-transform:uppercase;margin-bottom:6px">Tron DAO (Web3)</h4>
-            <ul style="list-style:none;display:grid;gap:6px">
-              <li style="padding-left:18px;position:relative;font-size:.9rem;color:#a7bac5"><span style="position:absolute;left:0;color:var(--green)">▸</span> High-severity unbounded resource consumption (DoS) in smart contract execution engine (ModExp, BatchValidateSign)</li>
-            </ul>
-          </div>
-          <div class="sub-item" style="border-left:1px solid var(--border);padding-left:16px">
-            <h4 style="font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;color:var(--green);text-transform:uppercase;margin-bottom:6px">Enterprise targets</h4>
-            <ul style="list-style:none;display:grid;gap:6px">
-              <li style="padding-left:18px;position:relative;font-size:.9rem;color:#a7bac5"><span style="position:absolute;left:0;color:var(--green)">▸</span> Exposed Elastic API secrets</li>
-              <li style="padding-left:18px;position:relative;font-size:.9rem;color:#a7bac5"><span style="position:absolute;left:0;color:var(--green)">▸</span> Padding oracle / cryptographic attacks</li>
-            </ul>
-          </div>
-        </div>
-      </article>
-
-      <article class="card reveal">
-        <div class="card-top"><h3>Independent Offensive Security Research</h3><span class="when">2024 – Present · Remote</span></div>
-        <div class="org">Self-directed R&amp;D</div>
-        <div class="sub" style="margin-top:16px;display:grid;gap:14px">
-          <div class="sub-item" style="border-left:1px solid var(--border);padding-left:16px">
-            <h4 style="font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;color:var(--green);text-transform:uppercase;margin-bottom:6px">Custom C2 Agent (PoC)</h4>
-            <p style="font-size:.9rem;color:var(--muted)">Position-independent agent built with Crystal Palace. Full bypass of Microsoft Defender in maximum protection mode — 31/31 protection rules, 16/16 ASR rules. DFR with ror13 resolver, no imports, no CRT, no static IAT.</p>
-          </div>
-          <div class="sub-item" style="border-left:1px solid var(--border);padding-left:16px">
-            <h4 style="font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;color:var(--green);text-transform:uppercase;margin-bottom:6px">BOF Development</h4>
-            <p style="font-size:.9rem;color:var(--muted)">Custom Beacon Object Files (COFF) linked via Crystal Palace spec files. PIC-based process enumeration without telemetry triggers.</p>
-          </div>
-          <div class="sub-item" style="border-left:1px solid var(--border);padding-left:16px">
-            <h4 style="font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;color:var(--green);text-transform:uppercase;margin-bottom:6px">AI-powered BOF Generator</h4>
-            <p style="font-size:.9rem;color:var(--muted)">LLM pipeline producing low-level C Beacon Object Files for stealthy enumeration.</p>
-          </div>
-          <div class="sub-item" style="border-left:1px solid var(--border);padding-left:16px">
-            <h4 style="font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;color:var(--green);text-transform:uppercase;margin-bottom:6px">Private LLM Inference Infrastructure</h4>
-            <p style="font-size:.9rem;color:var(--muted)">vLLM / aphrodite-engine on AMD ROCm, 4/8-bit quantization, layer-level profiling, model abliteration (Heretic), LoRA/QLoRA fine-tuning.</p>
-          </div>
-        </div>
-      </article>
-    </div>
-
-    <div class="sec-head" style="margin-top:48px"><span class="sec-num">02 //</span><h2>Skills</h2></div>
-    <div class="grid2">
-      <div class="card"><h4 style="font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:12px">Offensive Tooling</h4><div class="tags">
-        <span class="tag">Crystal Palace</span><span class="tag">PIC</span><span class="tag">BOF (COFF)</span><span class="tag">DFR (ror13)</span><span class="tag">Adaptix C2</span><span class="tag">Cobalt Strike</span><span class="tag">Sliver</span><span class="tag">Mythic</span>
-      </div></div>
-      <div class="card"><h4 style="font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:12px">Malware Dev</h4><div class="tags">
-        <span class="tag">C</span><span class="tag">C++</span><span class="tag">Inline asm</span><span class="tag">Direct syscalls</span><span class="tag">PEB walking</span><span class="tag">Stack spoofing</span><span class="tag">LACUNA Chain</span>
-      </div></div>
-      <div class="card"><h4 style="font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:12px">EDR / AV Evasion</h4><div class="tags">
-        <span class="tag">Defender</span><span class="tag">ETW</span><span class="tag">AMSI</span><span class="tag">ntdll hooks</span><span class="tag">Kernel call stack</span>
-      </div></div>
-      <div class="card"><h4 style="font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:12px">Active Directory</h4><div class="tags">
-        <span class="tag">ADCS</span><span class="tag">Kerberoasting</span><span class="tag">Cross-forest trusts</span><span class="tag">Pivoting</span>
-      </div></div>
-      <div class="card"><h4 style="font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:12px">AI / MLOps</h4><div class="tags">
-        <span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">LoRA / QLoRA</span><span class="tag">Abliteration</span><span class="tag">vLLM</span><span class="tag">ROCm</span><span class="tag">MCP</span>
-      </div></div>
-      <div class="card"><h4 style="font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:12px">Infra &amp; Languages</h4><div class="tags">
-        <span class="tag">Docker</span><span class="tag">Kubernetes</span><span class="tag">Linux</span><span class="tag">Windows Server</span><span class="tag">IIS</span><span class="tag">Git</span><span class="tag">PL (native)</span><span class="tag">EN (B1)</span>
-      </div></div>
-    </div>
-
-    <div class="sec-head" style="margin-top:48px"><span class="sec-num">03 //</span><h2>Certifications</h2></div>
-    <div class="stack">
-      <div class="card">
-        <ul style="list-style:none;display:grid;gap:10px">
-          <li style="font-size:.92rem;color:#a7bac5;padding-left:20px;position:relative"><span style="position:absolute;left:0;color:var(--green)">◈</span> <b style="color:#dfeaf1">CRTO — Certified Red Team Operator</b> — Zero-Point Security</li>
-          <li style="font-size:.92rem;color:#a7bac5;padding-left:20px;position:relative"><span style="position:absolute;left:0;color:var(--green)">◈</span> <b style="color:#dfeaf1">Malware Development Essentials</b> — SEKTOR7</li>
-          <li style="font-size:.92rem;color:#a7bac5;padding-left:20px;position:relative"><span style="position:absolute;left:0;color:var(--green)">◈</span> <b style="color:#dfeaf1">Kubernetes for Red Teamers</b> — SpecterOps</li>
-          <li style="font-size:.92rem;color:#a7bac5;padding-left:20px;position:relative"><span style="position:absolute;left:0;color:var(--green)">◈</span> <b style="color:#dfeaf1">Software Supply Chain Security</b> — SpecterOps</li>
-          <li style="font-size:.92rem;color:#a7bac5;padding-left:20px;position:relative"><span style="position:absolute;left:0;color:var(--green)">◇</span> Kerberos Workshop — Red Siege</li>
-          <li style="font-size:.92rem;color:#a7bac5;padding-left:20px;position:relative"><span style="position:absolute;left:0;color:var(--green)">◇</span> Foundations of Purple Teaming — AttackIQ</li>
-          <li style="font-size:.92rem;color:#a7bac5;padding-left:20px;position:relative"><span style="position:absolute;left:0;color:var(--green)">◇</span> CS50 AI with Python — Harvard</li>
-          <li style="font-size:.92rem;color:#a7bac5;padding-left:20px;position:relative"><span style="position:absolute;left:0;color:var(--green)">◇</span> Anthropic MCP: Advanced Topics — Anthropic</li>
+        <div class="card-top"><h3>Independent Security Researcher</h3><span class="when">2024 – Present · Remote</span></div>
+        <div class="org">Bug Bounty &amp; Offensive R&amp;D</div>
+        <ul style="list-style:none;display:grid;gap:14px;margin-top:16px">
+          <li style="padding-left:20px;position:relative;font-size:.92rem;color:#a7bac5;line-height:1.6">
+            <span style="position:absolute;left:0;color:var(--green);top:2px;">▸</span>
+            <b style="color:#dfeaf1">Custom PIC C2 Agent &amp; BOF Tooling (PoC):</b> Developed a position-independent C2 agent using Crystal Palace featuring ror13 Dynamic Function Resolution (DFR), zero CRT/static IAT, IAT hooking, call stack spoofing, and LACUNA-based techniques; engineered custom COFF/BOF modules for stealthy enumeration and validated evasion against hardened Microsoft Defender and ASR rule sets (31/31 protection rules, 16/16 ASR rules).
+          </li>
+          <li style="padding-left:20px;position:relative;font-size:.92rem;color:#a7bac5;line-height:1.6">
+            <span style="position:absolute;left:0;color:var(--green);top:2px;">▸</span>
+            <b style="color:#dfeaf1">Private LLM Inference &amp; Offensive RAG Infrastructure:</b> Built local LLM inference setups (vLLM, Aphrodite Engine on AMD ROCm) with 4/8-bit quantization, LoRA/QLoRA fine-tuning, model abliteration (Heretic), and a custom RAG pipeline fed with verified TTPs and tradecraft notes to support offensive tooling development and AI Red Teaming.
+          </li>
+          <li style="padding-left:20px;position:relative;font-size:.92rem;color:#a7bac5;line-height:1.6">
+            <span style="position:absolute;left:0;color:var(--green);top:2px;">▸</span>
+            <b style="color:#dfeaf1">Authentication Bypass (SAML 2.0 / CVSS 9.8 – Critical):</b> Identified and reproduced an unauthenticated SAML authentication bypass in State-TalentMAP-API (pysaml2) caused by missing signature enforcement, allow_unsolicited: True, and account creation/impersonation via NameID; built a PoC demonstrating unauthorized session/token issuance as admin.
+          </li>
+          <li style="padding-left:20px;position:relative;font-size:.92rem;color:#a7bac5;line-height:1.6">
+            <span style="position:absolute;left:0;color:var(--green);top:2px;">▸</span>
+            <b style="color:#dfeaf1">Confused Deputy / Git Ref Injection (claude-code-action):</b> Discovered and empirically reproduced a branch-reference truncation defect where an unencoded # in GITHUB_HEAD_REF caused commit-signing API calls to target a shorter branch ref (refs/heads/main) instead of the PR head branch; delivered unit/integration PoC tests and live GitHub API verification.
+          </li>
+          <li style="padding-left:20px;position:relative;font-size:.92rem;color:#a7bac5;line-height:1.6">
+            <span style="position:absolute;left:0;color:var(--green);top:2px;">▸</span>
+            <b style="color:#dfeaf1">Blockchain / VM Security Research (TRON):</b> Performed source-code audits and PoC reproduction on TRON/TVM components, identifying unbounded input/array length handling and feature-flag gating issues in precompiled contracts (BatchValidateSign, ModExp) leading to OOM/CPU exhaustion DoS, as well as P2P/RPC validation flaws.
+          </li>
+          <li style="padding-left:20px;position:relative;font-size:.92rem;color:#a7bac5;line-height:1.6">
+            <span style="position:absolute;left:0;color:var(--green);top:2px;">▸</span>
+            <b style="color:#dfeaf1">XXE in Java XML Parsers (windows-health-monitor, sax-redactor):</b> Identified missing XXE hardening on default SAXParserFactory / SAXParser instances processing XML input, demonstrating local file disclosure and entity expansion risks alongside remediation patches.
+          </li>
         </ul>
+      </article>
+    </div>
+
+    <!-- CERTS & TRAINING -->
+    <div class="sec-head" style="margin-top:48px"><span class="sec-num">03 //</span><h2>Certifications, Training &amp; Platforms</h2></div>
+    <div class="stack">
+      <article class="card reveal">
+        <ul style="list-style:none;display:grid;gap:10px">
+          <li style="padding-left:20px;position:relative;font-size:.92rem;color:#a7bac5"><span style="position:absolute;left:0;color:var(--green)">◈</span> <b style="color:#dfeaf1">Certified Red Team Operator (CRTO)</b> — Zero-Point Security (2026)</li>
+          <li style="padding-left:20px;position:relative;font-size:.92rem;color:#a7bac5"><span style="position:absolute;left:0;color:var(--green)">◈</span> <b style="color:#dfeaf1">AI Security &amp; AI Red Teaming:</b> HTB COAE Path Completed (Certified Offensive AI Expert – HTB x Google), Claude API / MCP &amp; Subagents (Anthropic), LLM &amp; Prompt Engineering (Columbia+), TCM Security x Kryptsec AI CTF (3/3 challenges solved, #27)</li>
+          <li style="padding-left:20px;position:relative;font-size:.92rem;color:#a7bac5"><span style="position:absolute;left:0;color:var(--green)">◈</span> <b style="color:#dfeaf1">Hack The Box – Ranks &amp; Seasons:</b> Prodigy rank (Lvl 85) &amp; Pro Hacker status; Holo tier in Season 12 (18/18 flags, Top 254 worldwide, Top 2 in Poland)</li>
+          <li style="padding-left:20px;position:relative;font-size:.92rem;color:#a7bac5"><span style="position:absolute;left:0;color:var(--green)">◈</span> <b style="color:#dfeaf1">Hack The Box – Pro Labs:</b> APTLabs, Cybernetics, Offshore, Rastalabs, Zephyr, Dante (Enterprise / Active Directory environments)</li>
+          <li style="padding-left:20px;position:relative;font-size:.92rem;color:#a7bac5"><span style="position:absolute;left:0;color:var(--green)">◈</span> <b style="color:#dfeaf1">Hack The Box – Mini Pro Labs &amp; Fortresses:</b> Puppet (Sliver C2), Mythical (Mythic C2) &amp; 6 Completed Fortresses (incl. Synacktiv, AWS, Context)</li>
+          <li style="padding-left:20px;position:relative;font-size:.92rem;color:#a7bac5"><span style="position:absolute;left:0;color:var(--green)">◈</span> <b style="color:#dfeaf1">Hack The Box Academy:</b> Completed Paths – CPTS (Penetration Tester), CWES (Web), CDSA (SOC/Blue Team), CJCA</li>
+          <li style="padding-left:20px;position:relative;font-size:.92rem;color:#a7bac5"><span style="position:absolute;left:0;color:var(--green)">◈</span> <b style="color:#dfeaf1">Offensive Tooling &amp; Specialized Courses:</b> Modern Tradecraft with Crystal Palace &amp; MSIs Workshop (Fortra / Outflank / Zero-Point Security), Malware Development Essentials (SEKTOR7), AV/EDR Evasion Practical Techniques 2.0 (Red Team Leaders), Kerberos Workshop (Red Siege)</li>
+          <li style="padding-left:20px;position:relative;font-size:.92rem;color:#a7bac5"><span style="position:absolute;left:0;color:var(--green)">◈</span> <b style="color:#dfeaf1">Cloud &amp; Supply Chain Security:</b> Azure Red Teaming &amp; Pentesting – 12 Azure/Entra ID Learning Paths (Altered Security), Kubernetes &amp; Supply Chain Security for Red Teamers (SpecterOps), API Penetration Testing (APIsec)</li>
+          <li style="padding-left:20px;position:relative;font-size:.92rem;color:#a7bac5"><span style="position:absolute;left:0;color:var(--green)">◈</span> <b style="color:#dfeaf1">Practical Platforms &amp; Foundations:</b> TryHackMe (Top 1% globally, 180+ rooms), PortSwigger Web Security Academy (200+ labs completed), TraceHunt (OPSEC-driven Red Team operations – 150/150 XP), Harvard University (CS50’s Introduction to AI &amp; Python).</li>
+        </ul>
+      </article>
+    </div>
+
+    <!-- SKILLS -->
+    <div class="sec-head" style="margin-top:48px"><span class="sec-num">04 //</span><h2>Technical Skills</h2></div>
+    <div class="grid2">
+      <div class="card">
+        <h4 style="font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:12px">Offensive Tooling &amp; C2</h4>
+        <div class="tags">
+          <span class="tag">Cobalt Strike</span><span class="tag">Adaptix C2</span><span class="tag">Sliver</span><span class="tag">Mythic</span><span class="tag">Crystal Palace</span><span class="tag">PIC / PICO</span><span class="tag">BOF (COFF)</span><span class="tag">DFR (ror13)</span><span class="tag">MSI Tradecraft</span>
+        </div>
+      </div>
+      <div class="card">
+        <h4 style="font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:12px">Malware Dev &amp; Evasion</h4>
+        <div class="tags">
+          <span class="tag">C</span><span class="tag">C++</span><span class="tag">Inline Assembly</span><span class="tag">Direct Syscalls</span><span class="tag">PEB Walking</span><span class="tag">IAT Hooking</span><span class="tag">Stack Spoofing</span><span class="tag">LACUNA Chain</span><span class="tag">ETW &amp; AMSI Bypass</span><span class="tag">ntdll Hook Evasion</span>
+        </div>
+      </div>
+      <div class="card">
+        <h4 style="font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:12px">AD, Cloud &amp; AppSec</h4>
+        <div class="tags">
+          <span class="tag">Active Directory</span><span class="tag">ADCS</span><span class="tag">Kerberoasting</span><span class="tag">Cross-Forest Trusts</span><span class="tag">Azure / Entra ID</span><span class="tag">Burp Suite</span><span class="tag">SAML 2.0</span><span class="tag">API Security</span><span class="tag">Source-Code Review</span>
+        </div>
+      </div>
+      <div class="card">
+        <h4 style="font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:12px">AI Security &amp; MLOps</h4>
+        <div class="tags">
+          <span class="tag">AI Red Teaming</span><span class="tag">Prompt Injection</span><span class="tag">Guardrail Bypass</span><span class="tag">RAG Pipelines</span><span class="tag">MCP &amp; Agents</span><span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">LoRA / QLoRA</span><span class="tag">Model Abliteration</span><span class="tag">vLLM</span><span class="tag">AMD ROCm</span>
+        </div>
+      </div>
+      <div class="card" style="grid-column: 1 / -1;">
+        <h4 style="font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:12px">Infrastructure &amp; Platforms</h4>
+        <div class="tags">
+          <span class="tag">Windows Server</span><span class="tag">Linux</span><span class="tag">Docker</span><span class="tag">Kubernetes</span><span class="tag">IIS</span><span class="tag">Git</span>
+        </div>
       </div>
     </div>
 
-    <div class="sec-head" style="margin-top:48px"><span class="sec-num">04 //</span><h2>Training &amp; Labs</h2></div>
+    <!-- EDUCATION & LANGUAGES -->
+    <div class="sec-head" style="margin-top:48px"><span class="sec-num">05 //</span><h2>Education &amp; Languages</h2></div>
     <div class="stack">
-      <article class="card">
-        <div class="card-top"><h3>Hack The Box</h3><span class="when">Pro Hacker · Academy Prodigy Lvl 85</span></div>
-        <p>Pro Labs: APTLabs, RastaLabs, Cybernetics, Offshore, Zephyr, Dante. Mini Pro Labs: Mythic C2, Puppet. All 6 Fortresses completed (100%).</p>
-      </article>
-      <article class="card">
-        <div class="card-top"><h3>PortSwigger Web Security Academy</h3><span class="when">150+ labs</span></div>
-        <p>Practitioner + Expert tiers · Practice Exam passed.</p>
-      </article>
-      <article class="card">
-        <div class="card-top"><h3>TryHackMe</h3><span class="when">Top 1% Global</span></div>
-        <p>Top 1% Global Leaderboard.</p>
-      </article>
-    </div>
-
-    <div class="sec-head" style="margin-top:48px"><span class="sec-num">05 //</span><h2>Education</h2></div>
-    <div class="card" style="border-left:2px solid var(--green)">
-      <p style="font-size:1rem;font-weight:700;color:#dfeaf1;margin-bottom:4px">High School — Centrum Nauki i Biznesu ŻAK</p>
-      <p style="font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;color:var(--green);text-transform:uppercase">Secondary Education</p>
+      <div class="card" style="border-left:2px solid var(--green)">
+        <p style="font-size:1rem;font-weight:700;color:#dfeaf1;margin-bottom:4px">IT Technician / High School Diploma</p>
+        <p style="font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;color:var(--green);text-transform:uppercase">Centrum Nauki i Biznesu ŻAK, Szczecin</p>
+      </div>
+      <div class="card" style="border-left:2px solid var(--green); margin-top:10px;">
+        <p style="font-size:1rem;font-weight:700;color:#dfeaf1;margin-bottom:4px">Languages</p>
+        <p style="font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;color:var(--text);">Polish (Native) · English (B1)</p>
+      </div>
     </div>
 
     <div style="margin-top:48px;text-align:center">
