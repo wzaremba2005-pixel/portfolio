@@ -53,3 +53,4 @@ document.querySelectorAll('form[data-report]').forEach(form => {
     }
   });
 });
+document.getElementById('print-cv')?.addEventListener('click', () => window.print());
