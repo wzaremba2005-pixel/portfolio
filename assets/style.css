@@ -255,3 +255,35 @@ footer{border-top:1px solid var(--border);padding:30px 24px;text-align:center;fo
   .hero h1{font-size:clamp(1.7rem,11vw,2.4rem)}
   .role{font-size:.78rem}
 }
+
+/* Poprawka dla kafelków nawigacyjnych (linków) */
+.nav-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  border-radius: 10px;
+  padding: 26px;
+  text-decoration: none;
+  color: inherit;
+  transition: .25s;
+}
+.nav-card:hover {
+  border-color: rgba(0,229,155,.35);
+  background: var(--panel2);
+  transform: translateY(-3px);
+}
+.nav-card h3 {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #dfeaf1;
+  margin-bottom: 8px;
+}
+.nav-card p {
+  font-size: .92rem;
+  color: var(--muted);
+}
+@media (max-width: 768px) {
+  .nav-card { padding: 20px 18px; }
+  .nav-card h3 { font-size: .95rem; }
+}

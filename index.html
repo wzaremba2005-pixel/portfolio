@@ -1,31 +1,115 @@
-/* Poprawka dla kafelków nawigacyjnych (linków) */
-.nav-card {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  border-radius: 10px;
-  padding: 26px;
-  text-decoration: none;
-  color: inherit;
-  transition: .25s;
-}
-.nav-card:hover {
-  border-color: rgba(0,229,155,.35);
-  background: var(--panel2);
-  transform: translateY(-3px);
-}
-.nav-card h3 {
-  font-size: 1.02rem;
-  font-weight: 700;
-  color: #dfeaf1;
-  margin-bottom: 8px;
-}
-.nav-card p {
-  font-size: .92rem;
-  color: var(--muted);
-}
-@media (max-width: 768px) {
-  .nav-card { padding: 20px 18px; }
-  .nav-card h3 { font-size: .95rem; }
-}
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05080a">
+<title>Wiktor Zaremba — Red Team Operator</title>
+<meta name="description" content="Red Team Operator · Malware Developer · AI Security Researcher.">
+<link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="brand" href="./">WZ<b>//</b>SECURITY</a>
+    <div class="navlinks">
+      <a href="./" aria-current="page" data-en="Home" data-pl="Home">Home</a>
+      <a href="./cv.html" data-en="CV" data-pl="CV">CV</a>
+      <a href="./portfolio.html" data-en="Portfolio" data-pl="Portfolio">Portfolio</a>
+      <a href="./blog.html" data-en="Blog" data-pl="Blog">Blog</a>
+      <button id="lang-toggle" style="background:none;border:1px solid var(--green);color:var(--green);padding:4px 8px;border-radius:4px;cursor:pointer;font-family:var(--mono);font-size:0.7rem;letter-spacing:0.1em;margin-left:10px;">PL</button>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <div class="status"><span class="dot"></span> <span data-en="Available for offensive security work" data-pl="Dostępny do pracy w offensive security">Available for offensive security work</span></div>
+      <h1>Wiktor<br>Zaremba</h1>
+      <div class="role"><span id="typed"></span><span class="cursor"></span></div>
+      <p class="lead" data-en="Red team operator and offensive tooling developer. Specializing in custom C2 agents, PIC/BOF development, EDR evasion. Disclosed vulnerabilities for U.S. Department of State and Tron DAO. Bridging offensive security with practical LLM infrastructure engineering." data-pl="Red team operator i twórca ofensywnych narzędzi. Specjalizacja: custom C2 agents, PIC/BOF development, EDR evasion. Ujawnione podatności dla U.S. Department of State i Tron DAO. Łączę offensive security z praktyczną inżynierią infrastruktury LLM.">Red team operator and offensive tooling developer...</p>
+
+      <div class="contacts">
+        <a href="mailto:w.zaremba2005@gmail.com"><span>@</span> w.zaremba2005@gmail.com</a>
+        <a href="https://github.com/wzaremba2005-pixel" target="_blank" rel="noopener"><span>&lt;/&gt;</span> GitHub</a>
+        <a href="https://www.linkedin.com/in/wiktor-zaremba" target="_blank" rel="noopener"><span>in</span> LinkedIn</a>
+        <a href="https://hackerone.com/zle00" target="_blank" rel="noopener"><span>◆</span> HackerOne</a>
+      </div>
+    </div>
+
+    <div class="terminal reveal">
+      <div class="term-bar"><i></i><i></i><i></i><span>~ /whoami — zsh</span></div>
+      <div class="term-body"><span class="p">$</span> whoami
+<span class="w">wiktor_zaremba</span>
+
+<span class="p">$</span> cat role.txt
+red team operator · malware dev · AI security
+
+<span class="p">$</span> ./check_defender.sh
+<span class="g">[+]</span> protection rules : <span class="w">31/31 bypassed</span>
+<span class="g">[+]</span> ASR rules        : <span class="w">16/16 bypassed</span>
+<span class="g">[+]</span> status           : <span class="w">undetected</span>
+
+<span class="p">$</span> <span class="w">_</span></div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="stats reveal">
+      <div class="stat"><b>31/31</b><small data-en="Defender rules" data-pl="reguły Defendera">Defender rules</small></div>
+      <div class="stat"><b>16/16</b><small data-en="ASR rules" data-pl="reguły ASR">ASR rules</small></div>
+      <div class="stat"><b>6</b><small data-en="HTB Pro Labs" data-pl="HTB Pro Labs">HTB Pro Labs</small></div>
+      <div class="stat"><b>Pro Hacker</b><small data-en="HTB Rank" data-pl="Ranga HTB">HTB Rank</small></div>
+      <div class="stat"><b>Top 1%</b><small data-en="TryHackMe" data-pl="TryHackMe">TryHackMe</small></div>
+      <div class="stat"><b>CRTO</b><small data-en="Certified" data-pl="Certyfikowany">Certified</small></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">01 //</span><h2 data-en="About me" data-pl="O mnie">About me</h2></div>
+    <div class="stack">
+      <article class="card reveal">
+        <p data-en="Since 2024, I have been conducting independent offensive research — bug bounty on HackerOne (profile zle00), custom C2 tools, BOFs, and LLM pipelines for generating low-level code. Disclosed vulnerabilities include U.S. Department of State (SAML auth bypass, XXE, secrets leak) and Tron DAO (high-severity DoS in contract engine)." data-pl="Od 2024 prowadzę niezależne badania ofensywne — bug bounty w HackerOne (profil zle00), autorskie narzędzia C2, BOF-y i pipeline'y LLM do generowania niskopoziomowego kodu. Ujawnione podatności m.in. w U.S. Department of State (SAML auth bypass, XXE, secrets leak) i Tron DAO (high-severity DoS w silniku kontraktów).">Since 2024, I have been conducting independent offensive research...</p>
+        <p style="margin-top:12px" data-en="Technically: C/C++, inline asm, PIC, DFR, direct/indirect syscalls, PEB walking, stack spoofing. AI side: PyTorch, vLLM, ROCm, LoRA/QLoRA, abliteration. CRTO certified (Zero-Point Security)." data-pl="Technicznie: C/C++, inline asm, PIC, DFR, direct/indirect syscalls, PEB walking, stack spoofing. Po stronie AI: PyTorch, vLLM, ROCm, LoRA/QLoRA, abliteration. Certyfikowany CRTO (Zero-Point Security).">Technically: C/C++, inline asm...</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">02 //</span><h2 data-en="Next steps" data-pl="Co dalej">Next steps</h2></div>
+    <div class="grid2">
+      <a href="./cv.html" class="nav-card reveal">
+        <h3>CV →</h3>
+        <p data-en="Full experience, education, certifications and skills. Download PDF." data-pl="Pełne doświadczenie, wykształcenie, certyfikaty i umiejętności. Pobierz PDF.">Full experience...</p>
+      </a>
+      <a href="./portfolio.html" class="nav-card reveal">
+        <h3>Portfolio →</h3>
+        <p data-en="Certificates, labs, and password-protected research reports (AES-256-GCM)." data-pl="Certyfikaty, laby i hasłowane raporty z badań (AES-256-GCM).">Certificates...</p>
+      </a>
+      <a href="./blog.html" class="nav-card reveal">
+        <h3>Blog →</h3>
+        <p data-en="Writeups, technical notes, PoC, and analysis." data-pl="Writeupy, notatki techniczne, PoC i analizy.">Writeups...</p>
+      </a>
+    </div>
+  </section>
+  
+  <section id="poc">
+    <div class="sec-head"><span class="sec-num">03 //</span><h2 data-en="Proof of Concept" data-pl="Proof of Concept">Proof of Concept</h2></div>
+    <div class="poc-container reveal" style="border:1px solid var(--border);background:var(--panel);border-radius:12px;padding:24px;max-width:900px;margin:0 auto;">
+      <div class="poc-header" style="text-align:center;margin-bottom:20px;">
+        <h3 style="color:#dfeaf1;font-size:1.1rem;margin-bottom:8px;">AV Evasion &amp; Custom C2 Agent Demo</h3>
+        <p style="font-family:var(--mono);font-size:.78rem;color:var(--muted);">Microsoft Defender Bypass · 31/31 Protection Rules</p>
+      </div>
+      <video class="poc-video" controls preload="metadata" style="width:100%;border-radius:8px;border:1px solid var(--border);background:#000;">
+        <source src="./assets/demo.mp4" type="video/mp4">
+        Your browser does not support video.
+      </video>
+    </div>
+  </section>
+</main>
+
+<footer><div>© <span id="yr"></span> Wiktor Zaremba — red team · malware dev · AI security</div></footer>
+<script src="./assets/main.js" defer></script>
+</body>
+</html>
