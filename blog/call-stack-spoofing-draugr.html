@@ -165,6 +165,12 @@ typedef struct _SYNTHETIC_STACK_FRAME {
 
       <h2>Conclusion</h2>
       <p>Call stack spoofing is one of the techniques that separate a basic C2 agent from one that survives modern EDR inspection. Indirect syscalls handle the instruction pointer; call stack spoofing handles the stack. Together they make a syscall look like it came from a normal thread inside a normal process. That is the baseline for serious offensive tooling on Windows.</p>
+          <h2>References</h2>
+      <ul>
+        <li><a href="https://github.com/Cobalt-Strike/eden/tree/main/src/draugr" target="_blank" rel="noopener">Cobalt Strike — eden / src / draugr</a> — original Draugr implementation</li>
+        <li><a href="https://github.com/Cobalt-Strike/eden" target="_blank" rel="noopener">Cobalt Strike — eden</a> — PIC callgate framework used in this port</li>
+        <li><a href="https://github.com/Cobalt-Strike/sleepmask-vs" target="_blank" rel="noopener">Cobalt Strike — sleepmask-vs</a> — reference implementation of Draugr in Cobalt Strike sleepmask</li>
+      </ul>
     </div>
 
     <footer class="post-foot">
