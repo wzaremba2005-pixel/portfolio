@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05080a">
+<title>Syscalls in Windows — Wiktor Zaremba</title>
+<meta name="description" content="What Windows syscalls are, how ntdll stubs work, why EDRs hook them, and how to build an indirect syscall wrapper.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="brand" href="../">WZ<b>//</b>SECURITY</a>
+    <div class="navlinks">
+      <a href="../">Home</a>
+      <a href="../cv.html">CV</a>
+      <a href="../portfolio.html">Portfolio</a>
+      <a href="../blog.html" aria-current="page">Blog</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <article class="post">
+    <header class="post-head">
+      <time datetime="2026-12-14">2026-12-14</time>
+      <h1>Syscalls in Windows: What They Are and Why They Matter for Red Teams</h1>
+      <div class="tags">
+        <span class="tag">Windows Internals</span>
+        <span class="tag">Syscalls</span>
+        <span class="tag">EDR Evasion</span>
+        <span class="tag">Malware Dev</span>
+      </div>
+    </header>
+
+    <div class="post-body">
+      <p>If you have spent any time in offensive security on Windows, you have heard the term <em>syscall</em> thrown around. It is usually mentioned together with EDR evasion, direct syscalls, indirect syscalls, SSN resolution, and “bypassing user-mode hooks.” But what actually is a syscall, why do EDRs care about it, and how do we use it without getting caught?</p>
+
+      <p>This article walks through the Windows syscall layer from the bottom up, explains how EDRs hook it, and shows how to build a minimal indirect syscall wrapper and a syscall number dumper.</p>
+
+      <h2>What is a syscall?</h2>
+      <p>A syscall (system call) is the mechanism that allows a user-mode process to request a service from the kernel. On Windows, user-mode code cannot directly touch kernel objects, memory, or hardware. To do anything privileged — allocate memory, open a process, read a file, create a thread — the process must transition from user mode (ring 3) to kernel mode (ring 0) through a syscall.</p>
+
+      <p>On x64 Windows, the transition is performed by the <code>syscall</code> instruction. The CPU saves the return address in <code>RCX</code>, saves flags in <code>R11</code>, and jumps to the kernel’s syscall handler. The kernel then uses the value in <code>EAX</code> as the <strong>System Service Number (SSN)</strong> to decide which kernel function to execute.</p>
+
+      <p>Every <code>Nt*</code> and <code>Zw*</code> function exported by <code>ntdll.dll</code> corresponds to one SSN. For example, <code>NtAllocateVirtualMemory</code> has SSN <code>0x18</code> on a typical Windows 10/11 x64 build, <code>NtOpenProcess</code> has a different number, and so on. These numbers are <strong>not stable across Windows versions</strong> — they change between builds and even between updates. That is why any serious tool resolves them dynamically at runtime.</p>
+
+      <h2>The anatomy of an ntdll syscall stub</h2>
+      <p>When user-mode code calls <code>NtAllocateVirtualMemory</code>, it does not jump directly into the kernel. It calls the exported function in <code>ntdll.dll</code>. That function is a small stub that looks like this on x64:</p>
+
+<pre><code>4C 8B D1              mov r10, rcx
+B8 18 00 00 00        mov eax, 0x18        ; SSN
+F6 04 25 08 03 FE 7F 01  test byte ptr [7FFE0308h], 1
+75 03                 jne +3
+0F 05                 syscall
+C3                    ret
+CD 2E                 int 2Eh
+C3                    ret</code></pre>
+
+      <p>The first instruction moves the first argument from <code>RCX</code> to <code>R10</code>. This is required because the <code>syscall</code> instruction clobbers <code>RCX</code> (it stores the return address there), so the kernel expects the first argument in <code>R10</code> instead. The next instruction loads the SSN into <code>EAX</code>. The rest is a check for <code>KUSER_SHARED_DATA</code> to decide whether to use <code>syscall</code> or the legacy <code>int 2Eh</code> path, followed by the actual transition.</p>
+
+      <p>If you look at the bytes of the stub, the SSN is always at offset <code>4</code> — right after <code>4C 8B D1 B8</code>. That is the number we need.</p>
+
+      <p><strong>Important note:</strong> in user mode, <code>Nt*</code> and <code>Zw*</code> exports in <code>ntdll.dll</code> usually point to the same stub (same RVA). The difference between <code>Nt*</code> and <code>Zw*</code> matters in kernel mode, where <code>Zw*</code> sets <code>PreviousMode</code> to User. For SSN resolution in user mode, either prefix can be used, but most tools collect <code>Zw*</code> because those are the canonical syscall stubs.</p>
+
+      <p>Also keep in mind that the “textbook” stub signature <code>4C 8B D1 B8</code> is not guaranteed on every Windows build. Newer builds may use slightly different stub layouts. Techniques such as Hell’s Gate, Halo’s Gate, and Tartarus’s Gate exist to resolve SSNs more robustly when the stub bytes are not the expected pattern.</p>
+
+      <h2>Why EDRs hook ntdll</h2>
+      <p>Endpoint Detection and Response (EDR) products need to see what a process is doing. One of the easiest places to intercept API calls is user-mode <code>ntdll.dll</code>. EDRs commonly install <strong>inline hooks</strong> on the <code>Nt*</code> stubs: they overwrite the first bytes of the function with a <code>jmp</code> to their own code. When the process calls <code>NtAllocateVirtualMemory</code>, it jumps to the EDR’s handler first, which logs the call, inspects arguments, and then either forwards the call to the original stub or blocks it.</p>
+
+      <p>This is why direct syscalls exist. If you execute the <code>syscall</code> instruction yourself — without going through the hooked <code>ntdll</code> stub — you bypass the user-mode hook entirely. The kernel still receives the same SSN and arguments, but the EDR’s user-mode handler never sees the call.</p>
+
+      <h2>Direct vs indirect syscalls</h2>
+      <p><strong>Direct syscall:</strong> You put the <code>syscall</code> instruction directly in your own module. You set <code>EAX</code> to the SSN, set up arguments, and execute <code>syscall</code>. The advantage is that you completely bypass user-mode hooks. The disadvantage is OPSEC: the <code>syscall</code> instruction executes from your module’s memory. If an EDR inspects the instruction pointer at the moment of the syscall, it sees that the call did not come from <code>ntdll.dll</code>.</p>
+
+      <p><strong>Indirect syscall:</strong> Instead of executing <code>syscall</code> from your own code, you call a <code>syscall; ret</code> gadget that already exists inside <code>ntdll.dll</code>. You set up the arguments and SSN, then <code>call</code> the gadget. The <code>syscall</code> instruction now executes from <code>ntdll</code>’s memory, so the instruction pointer looks legitimate. Indirect syscalls are therefore stealthier against EDRs that check where the <code>syscall</code> instruction was executed from.</p>
+
+      <h2>Resolving SSNs dynamically</h2>
+      <p>Because SSNs change between Windows versions, we cannot hardcode them. We need to resolve them at runtime. There are two common approaches.</p>
+
+      <p><strong>1. Sorting <code>Zw*</code> exports by RVA.</strong> On Windows, the <code>Zw*</code> stubs in <code>ntdll</code> are laid out in memory in the same order as their SSNs. If we parse the export table, collect all <code>Zw*</code> functions, sort them by their Relative Virtual Address (RVA), and assign indices starting from 0, the index of each function corresponds to its SSN. This is the technique used by many tools.</p>
+
+      <p>There are caveats. Not every <code>Zw*</code> export is a syscall stub — some are implemented in user mode. Forwarded exports (where the export RVA points inside the export directory as a string like <code>NTDLL.NtSomething</code>) must be filtered out. If a non-syscall <code>Zw*</code> function appears in the sorted list, the indices shift and every subsequent SSN is wrong.</p>
+
+      <p><strong>2. Reading the SSN from the stub bytes.</strong> A more robust approach is to read the <code>mov eax, imm32</code> instruction directly from each stub. If the stub is clean, the four bytes after <code>B8</code> are the SSN. This avoids the sorting heuristic entirely. The challenge is that if <code>ntdll</code> is hooked, the stub bytes may be modified. To get clean stubs, you need a clean copy of <code>ntdll</code>.</p>
+
+      <h2>Getting a clean ntdll</h2>
+      <p>There are several ways to obtain an unhooked copy of <code>ntdll.dll</code>:</p>
+      <ul>
+        <li><strong>Map <code>\KnownDlls\ntdll.dll</code></strong> using <code>NtOpenSection</code> and <code>NtMapViewOfSection</code>. KnownDlls is a kernel object that stores the original, clean image of system DLLs. Mapping it gives you a read-only view of <code>ntdll</code> that is not affected by user-mode hooks.</li>
+        <li><strong>Read <code>ntdll.dll</code> from disk</strong> and map it manually as an image.</li>
+        <li><strong>Create a suspended process</strong> and copy its <code>ntdll</code> before hooks are applied (more complex).</li>
+      </ul>
+
+      <p>In our tooling we use the KnownDlls approach. We map the clean <code>ntdll</code>, parse its export table, build a table of SSNs, and then <strong>unmap the clean view</strong>. Leaving a second mapped copy of <code>ntdll</code> in the process is an OPSEC footprint — memory scanners and EDRs can detect the extra mapping. Once the SSN table is built, we do not need the clean image anymore.</p>
+
+      <p><strong>RVA vs file offset:</strong> indexing into the clean buffer as <code>clean_ntdll + rva</code> works only when the buffer is mapped as a PE image in memory (for example, via KnownDlls or <code>NtMapViewOfSection</code>). If you instead read the file raw from disk with <code>ReadFile</code>, RVA is not equal to file offset — you must translate RVA through the section table first. The code in this article assumes an image-mapped clean copy.</p>
+
+      <h2>Building an indirect syscall wrapper</h2>
+      <p>To call a syscall indirectly, we need a function that takes the SSN, the address of a <code>syscall; ret</code> gadget, and up to six syscall arguments. On x64 Windows, the syscall calling convention is:</p>
+      <ul>
+        <li><code>R10</code> — first argument</li>
+        <li><code>RDX</code> — second argument</li>
+        <li><code>R8</code> — third argument</li>
+        <li><code>R9</code> — fourth argument</li>
+        <li><code>[RSP+0x28]</code> at the moment of <code>syscall</code> — fifth argument</li>
+        <li><code>[RSP+0x30]</code> at the moment of <code>syscall</code> — sixth argument</li>
+        <li><code>EAX</code> — SSN</li>
+      </ul>
+
+      <p>The wrapper itself takes eight parameters: <code>ssn</code>, <code>gadget</code>, and <code>a1</code> through <code>a6</code>. Here is a minimal naked function:</p>
+
+<pre><code>__attribute__((naked))
+uintptr_t IndirectSyscall(uintptr_t ssn, uintptr_t gadget,
+                          uintptr_t a1, uintptr_t a2,
+                          uintptr_t a3, uintptr_t a4,
+                          uintptr_t a5, uintptr_t a6)
+{
+    __asm__ __volatile__ (
+        "pushq %rbx\n\t"
+        "pushq %rbp\n\t"
+        "pushq %r12\n\t"
+        "pushq %r13\n\t"
+        "pushq %r14\n\t"
+        "pushq %r15\n\t"
+        "subq $0x48, %rsp\n\t"
+
+        "movq %rcx, %rbx\n\t"      // ssn
+        "movq %rdx, %r11\n\t"      // gadget
+
+        "movq %r8, %rcx\n\t"       // a1
+        "movq %rcx, %r10\n\t"      // a1 -> r10
+        "movq %r9, %rdx\n\t"       // a2 -> rdx
+
+        "movq 0xA0(%rsp), %r8\n\t" // a3 -> r8
+        "movq 0xA8(%rsp), %r9\n\t" // a4 -> r9
+
+        "movq 0xB0(%rsp), %rax\n\t"
+        "movq %rax, 0x20(%rsp)\n\t" // a5
+        "movq 0xB8(%rsp), %rax\n\t"
+        "movq %rax, 0x28(%rsp)\n\t" // a6
+
+        "movl %ebx, %eax\n\t"      // eax = ssn
+        "callq *%r11\n\t"          // syscall; ret gadget
+
+        "addq $0x48, %rsp\n\t"
+        "popq %r15\n\t"
+        "popq %r14\n\t"
+        "popq %r13\n\t"
+        "popq %r12\n\t"
+        "popq %rbp\n\t"
+        "popq %rbx\n\t"
+        "ret\n\t"
+    );
+}</code></pre>
+
+      <p><strong>Stack offsets explained:</strong> after the six pushes (0x30 bytes) and <code>subq $0x48</code>, the current <code>RSP</code> is <code>entry_rsp - 0x78</code>. The caller’s fifth parameter (<code>a3</code>) is at <code>entry_rsp + 0x28</code>, so relative to current <code>RSP</code> it is at <code>0x78 + 0x28 = 0xA0</code>. The remaining incoming parameters are at <code>0xA8</code>, <code>0xB0</code>, and <code>0xB8</code>.</p>
+
+      <p>When we later execute <code>callq *%r11</code>, the CPU pushes a return address, so <code>RSP</code> decreases by 8. At the moment of the <code>syscall</code> inside the gadget, the fifth syscall argument must be at <code>[RSP+0x28]</code> and the sixth at <code>[RSP+0x30]</code>. That is why we store <code>a5</code> at <code>0x20(%rsp)</code> and <code>a6</code> at <code>0x28(%rsp)</code> before the call: after the call pushes the return address, those become <code>0x28</code> and <code>0x30</code> respectively.</p>
+
+      <p>Using <code>__attribute__((naked))</code> is important: it prevents the compiler from generating a prologue that would shift the stack and break the offsets. You should verify with <code>objdump -d</code> that the function begins directly with the <code>push</code> instructions and no compiler-generated code.</p>
+
+      <h2>Tooling: Syscall Dumper</h2>
+      <p>To make SSN resolution easier, we built a small tool that parses <code>ntdll.dll</code>, validates the PE headers, filters forwarded exports, checks the stub signature, and prints the SSN for every <code>Zw*</code> function. It also detects whether a stub appears hooked (for example, if the bytes do not match the expected pattern).</p>
+
+      <p>The core logic is:</p>
+
+<pre><code>for (DWORD i = 0; i &lt; exp-&gt;NumberOfNames; i++) {
+    const char* fn = (const char*)(base + names[i]);
+    if (fn[0] != 'Z' || fn[1] != 'w') continue;
+
+    DWORD rva = funcs[ords[i]];
+
+    // skip forwarded exports
+    if (rva &gt;= exportRva &amp;&amp; rva &lt; exportRva + exportSize) continue;
+
+    // validate stub signature
+    const unsigned char* p = base + rva;
+    bool clean = (p[0] == 0x4C &amp;&amp; p[1] == 0x8B &amp;&amp;
+                  p[2] == 0xD1 &amp;&amp; p[3] == 0xB8);
+
+    list.push_back({ rva, fn, !clean });
+}
+
+std::sort(list.begin(), list.end(),
+    [](const SyscallEntry&amp; a, const SyscallEntry&amp; b) {
+        return a.rva &lt; b.rva;
+    });</code></pre>
+
+      <p>After sorting by RVA, the index of each entry is its SSN. The <code>clean</code> flag tells you whether the stub looks intact or hooked.</p>
+
+      <p>For production use, you can go one step further and read the SSN directly from the stub bytes:</p>
+
+<pre><code>PBYTE fn = (PBYTE)(clean_ntdll + rva);
+if (fn[0] == 0x4C &amp;&amp; fn[1] == 0x8B &amp;&amp; fn[2] == 0xD1 &amp;&amp; fn[3] == 0xB8) {
+    DWORD ssn = *(DWORD*)(fn + 4);
+    // use ssn directly
+}</code></pre>
+
+      <p>This avoids the sorting heuristic entirely and is more resilient to unusual exports. Remember that this indexing works only on an image-mapped clean copy of <code>ntdll</code> (KnownDlls or manual image mapping), not on a raw file read from disk.</p>
+
+      <h2>OPSEC considerations</h2>
+      <ul>
+        <li><strong>Unmap the clean ntdll</strong> after building the SSN table. Leaving a second <code>ntdll</code> mapping in memory is suspicious.</li>
+        <li><strong>Choose a good gadget.</strong> A <code>syscall; ret</code> gadget inside <code>ntdll</code> is preferable to one in your own module. Scan the <code>.text</code> section of <code>ntdll</code> for the bytes <code>0F 05 C3</code>.</li>
+        <li><strong>Do not hardcode SSNs.</strong> They change between Windows versions. Resolve them at runtime.</li>
+        <li><strong>Validate stubs.</strong> If you read SSNs from the live <code>ntdll</code>, hooks may have overwritten the stub bytes. Always resolve from a clean copy.</li>
+        <li><strong>Expect signature drift.</strong> The classic <code>4C 8B D1 B8</code> stub is common, but not universal. Tools like Hell’s Gate, Halo’s Gate, and Tartarus’s Gate exist to handle cases where the stub bytes differ or are hooked.</li>
+      </ul>
+
+      <h2>Why this matters</h2>
+      <p>Syscalls are the lowest-level interface between user mode and the kernel. Understanding them is essential for anyone doing Red Team work on Windows:</p>
+      <ul>
+        <li><strong>EDR evasion:</strong> User-mode hooks are the first line of defense. Direct and indirect syscalls let you bypass them.</li>
+        <li><strong>Malware development:</strong> Shellcode, loaders, and C2 agents all rely on syscalls to allocate memory, inject code, and manipulate processes.</li>
+        <li><strong>Detection engineering:</strong> If you understand how syscalls work, you understand what EDRs can and cannot see.</li>
+        <li><strong>Reverse engineering:</strong> Reading syscall stubs and SSN tables helps you understand what a binary is doing at the lowest level.</li>
+      </ul>
+
+      <p>The code and techniques described here are not new — they are well-known in the offensive security community. But implementing them yourself is the best way to understand the Windows internals that make them work.</p>
+
+      <h2>Conclusion</h2>
+      <p>Syscalls are the gateway to the kernel. They are small, simple, and powerful. The <code>ntdll</code> stubs that wrap them are the first place EDRs hook. By resolving SSNs dynamically from a clean copy of <code>ntdll</code>, building an indirect syscall wrapper, and carefully managing OPSEC, you can execute syscalls without touching the hooked user-mode stubs. This is the foundation for stealthier tooling and a deeper understanding of Windows internals.</p>
+
+    </div>
+
+    <footer class="post-foot">
+      <a href="../blog.html">← Back to blog</a>
+    </footer>
+  </article>
+</main>
+
+<footer><div>© <span id="yr"></span> Wiktor Zaremba — red team · malware dev · AI security</div></footer>
+<script src="../assets/main.js" defer></script>
+</body>
+</html>
