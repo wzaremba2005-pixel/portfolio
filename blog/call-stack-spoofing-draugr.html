@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05080a">
+<title>Call Stack Spoofing with Draugr (PIC) — Wiktor Zaremba</title>
+<meta name="description" content="How call stack spoofing works on Windows x64, how Draugr builds synthetic frames, and how to port it into a position-independent callgate.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="brand" href="../">WZ<b>//</b>SECURITY</a>
+    <div class="navlinks">
+      <a href="../">Home</a>
+      <a href="../cv.html">CV</a>
+      <a href="../portfolio.html">Portfolio</a>
+      <a href="../blog.html" aria-current="page">Blog</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <article class="post">
+    <header class="post-head">
+      <time datetime="2026-12-14">2026-12-14</time>
+      <h1>Call Stack Spoofing with Draugr (PIC)</h1>
+      <div class="tags">
+        <span class="tag">Windows Internals</span>
+        <span class="tag">Call Stack Spoofing</span>
+        <span class="tag">Draugr</span>
+        <span class="tag">PIC</span>
+        <span class="tag">EDR Evasion</span>
+      </div>
+    </header>
+
+    <div class="post-body">
+      <p>In the previous article we covered syscalls and how indirect syscalls bypass user-mode hooks. But there is a second problem that EDRs look at: the <strong>call stack</strong>. When a thread executes a syscall or a sensitive API, the stack contains a chain of return addresses. If that chain points to memory that does not belong to a legitimate module, or if the frames are inconsistent, an EDR can flag the thread as suspicious.</p>
+
+      <p>Call stack spoofing is the technique of forging a plausible call stack so that inspection sees a legitimate chain of frames. This article explains how the Windows x64 unwind data works, how Draugr builds synthetic frames, and how the implementation can be compiled as position-independent code (PIC). The original implementation comes from Cobalt Strike’s <a href="https://github.com/Cobalt-Strike/eden" target="_blank" rel="noopener">eden</a> and <a href="https://github.com/Cobalt-Strike/sleepmask-vs" target="_blank" rel="noopener">sleepmask-vs</a> repositories; this article documents a PIC port of it.</p>
+
+      <h2>Why the stack matters</h2>
+      <p>When a Windows thread runs, the stack holds the return addresses of the functions that called it. An EDR can walk that stack — typically by reading <code>RSP</code> and using the unwind information stored in the PE’s <code>.pdata</code> section — and reconstruct the chain of frames. If the chain looks like a normal user-mode call sequence (for example, <code>RtlUserThreadStart → BaseThreadInitThunk → some function</code>), it is considered legitimate. If it is empty, points to an unknown module, or contains frames that do not make sense, it becomes suspicious.</p>
+
+      <p>Direct syscalls make this problem worse: the <code>syscall</code> instruction executes from the attacker’s module, and the return address on the stack also points there. Indirect syscalls fix the first part (the instruction pointer is inside <code>ntdll</code>), but the stack still contains a return address to the attacker’s code. Call stack spoofing addresses the remaining problem.</p>
+
+      <h2>How Windows unwinds the stack</h2>
+      <p>On x64 Windows, unwind information is stored in the <code>.pdata</code> section of the module. Each entry is a <code>RUNTIME_FUNCTION</code> structure containing the start and end address of a function and a pointer to its <code>UNWIND_INFO</code>. The unwind info describes how the function sets up its stack frame: which registers are pushed, how much local stack is allocated, whether a frame pointer is used, and so on.</p>
+
+      <p>Tools that inspect the stack use <code>RtlLookupFunctionEntry</code> to find the <code>RUNTIME_FUNCTION</code> for a given return address, and then parse the <code>UNWIND_INFO</code> to walk the frames. If an attacker can place a chain of return addresses that correspond to legitimate functions in legitimate modules, the unwinder will reconstruct a believable call chain.</p>
+
+      <p>Draugr does exactly this. It creates a synthetic stack frame that contains return addresses from <code>Kernel32!BaseThreadInitThunk</code> and <code>Ntdll!RtlUserThreadStart</code> — the two functions that normally appear at the bottom of a thread’s call stack. It also adds a trampoline frame inside <code>KernelBase</code> to hold the spoofed call. When the target function is invoked, the stack looks like a normal thread startup sequence.</p>
+
+      <h2>Calculating stack sizes</h2>
+      <p>One of the non-obvious parts of spoofing is that the unwind info must be consistent. If the spoofed frames claim a certain stack size but the actual stack layout does not match, the unwinder will either fail or produce an invalid chain. Draugr therefore calculates the stack size of each function it uses — <code>BaseThreadInitThunk</code>, <code>RtlUserThreadStart</code>, and the trampoline gadget — by parsing their <code>UNWIND_INFO</code>.</p>
+
+<pre><code>void* CalculateFunctionStackSize(PRUNTIME_FUNCTION pRuntimeFunction, const DWORD64 imageBase) {
+    PUNWIND_INFO pUnwindInfo = (PUNWIND_INFO)(pRuntimeFunction->UnwindData + imageBase);
+    STACK_FRAME stackFrame = {0};
+
+    for (ULONG index = 0; index &lt; pUnwindInfo-&gt;CountOfCodes; index++) {
+        ULONG op = pUnwindInfo-&gt;UnwindCode[index].UnwindOp;
+        ULONG info = pUnwindInfo-&gt;UnwindCode[index].OpInfo;
+
+        switch (op) {
+            case UWOP_PUSH_NONVOL:
+                stackFrame.TotalStackSize += 8;
+                break;
+            case UWOP_ALLOC_SMALL:
+                stackFrame.TotalStackSize += (info * 8) + 8;
+                break;
+            case UWOP_ALLOC_LARGE:
+                // handle 16-bit and 32-bit offsets
+                break;
+        }
+    }
+
+    return (void*)stackFrame.TotalStackSize;
+}</code></pre>
+
+      <p>The function walks the unwind codes and accumulates the total stack size. This value is then used to allocate the correct amount of stack for each spoofed frame.</p>
+
+      <h2>Finding a trampoline gadget</h2>
+      <p>The spoofed call needs a gadget that can transfer control to the target function while keeping the stack consistent. Draugr looks for a <code>jmp [rbx]</code> gadget (<code>FF 23</code>) in the <code>.text</code> section of <code>KernelBase</code>. The gadget is chosen randomly from a list of candidates, using <code>RtlRandomEx</code>, so that repeated calls do not always use the same address.</p>
+
+<pre><code>PVOID FindGadget(IMPORTFUNCS * funcs, PVOID pModuleAddr) {
+    // scan .text for FF 23 (jmp [rbx])
+    // collect up to maxNumberOfGadgets candidates
+    // pick one randomly
+}</code></pre>
+
+      <p>The chosen gadget must also have a stack size large enough to hold the arguments of the target function. Draugr checks this by calculating the gadget’s stack size and retrying if it is smaller than the required minimum (around <code>0x80</code> bytes for up to 10 arguments).</p>
+
+      <h2>The spoofed call stub</h2>
+      <p>The core of the technique is an assembly stub that sets up the synthetic frames and transfers control. The stub saves the original registers, builds the spoofed stack, and jumps to the target function. After the target returns, the stub restores the registers and returns to the caller.</p>
+
+<pre><code>__attribute__((naked))
+void* DraugrSpoofStub(PVOID pArg1, PVOID pArg2, PVOID pArg3, PVOID pArg4,
+                      PVOID draugrParameters, PVOID pFunctionAddr, int size,
+                      PVOID pArg5, PVOID pArg6, PVOID pArg7, PVOID pArg8,
+                      PVOID pArg9, PVOID pArg10, PVOID pArg11, PVOID pArg12)
+{
+  asm("pop rax \n"
+      "mov r10, rdi \n"
+      "mov r11, rsi \n"
+      "mov [rdi + 24], r10 \n"
+      "mov [rdi + 88], r11 \n"
+      "mov [rdi + 96], r12 \n"
+      "sub rsp, 0x200 \n"
+      "push 0 \n"
+      "sub rsp, [rdi + 56] \n"
+      "mov r11, [rdi + 64] \n"
+      "mov [rsp], r11 \n"
+      "mov r11, rsi \n"
+      "lea rbx, [rip + fixup] \n"
+      "mov [rdi], rbx \n"
+      "mov rbx, rdi \n"
+      "mov r10, rcx \n"
+      "mov rax, [rdi + 72] \n"
+      "jmp r11 \n"
+      "fixup: \n"
+      "mov rcx, rbx \n"
+      "add rsp, 0x200 \n"
+      "jmp qword ptr [rcx + 8] \n"
+  );
+}</code></pre>
+
+      <p>The stub is written as a naked function so the compiler does not insert a prologue. The <code>draugrParameters</code> structure holds the precomputed return addresses and stack sizes for the synthetic frames, as well as the saved register values.</p>
+
+      <h2>Synthetic frame layout</h2>
+      <p>The <code>SYNTHETIC_STACK_FRAME</code> structure holds two frames: one for <code>BaseThreadInitThunk</code> in <code>Kernel32</code> and one for <code>RtlUserThreadStart</code> in <code>Ntdll</code>. Each frame stores the module address, the function address, and an offset into the function where the return address should point.</p>
+
+<pre><code>typedef struct _FRAME_INFO {
+    PVOID ModuleAddress;
+    PVOID FunctionAddress;
+    DWORD Offset;
+} FRAME_INFO;
+
+typedef struct _SYNTHETIC_STACK_FRAME {
+    FRAME_INFO Frame1;
+    FRAME_INFO Frame2;
+    PVOID pGadget;
+} SYNTHETIC_STACK_FRAME;</code></pre>
+
+      <p>The offsets are chosen so that the return address points into the middle of the function, after its prologue. For <code>BaseThreadInitThunk</code> the offset is <code>0x14</code>, and for <code>RtlUserThreadStart</code> it is <code>0x21</code>. These values are specific to the Windows version and are taken from the original Draugr implementation.</p>
+
+      <h2>Bringing it into PIC</h2>
+      <p>The original Draugr code is not position-independent — it assumes it is loaded at a fixed address and imports functions normally. For a PIC callgate, the code must be self-contained and resolve its dependencies dynamically. This port does that by:</p>
+      <ul>
+        <li>Passing an <code>IMPORTFUNCS</code> structure containing <code>LoadLibraryA</code>, <code>GetProcAddress</code>, and <code>GetModuleHandleA</code> to the entry point.</li>
+        <li>Using those pointers to resolve <code>RtlLookupFunctionEntry</code> and <code>RtlRandomEx</code> from <code>ntdll</code>.</li>
+        <li>Implementing minimal <code>_memcpy</code>, <code>_memset</code>, and <code>_strcmp</code> to avoid relying on the C runtime.</li>
+        <li>Placing the real entry point (<code>go</code>) at the beginning of the blob so the caller can jump to it directly.</li>
+      </ul>
+
+      <h2>Limitations and OPSEC notes</h2>
+      <ul>
+        <li><strong>x64 only.</strong> The unwind format and calling convention are x64-specific.</li>
+        <li><strong>Offsets are version-dependent.</strong> The offsets into <code>BaseThreadInitThunk</code> and <code>RtlUserThreadStart</code> may change between Windows builds.</li>
+        <li><strong>The gadget must be large enough.</strong> If the chosen gadget’s stack size is too small for the number of arguments, the call may crash.</li>
+        <li><strong>Stack inspection is not fully defeated.</strong> Sophisticated EDRs may still detect anomalies.</li>
+        <li><strong>PIC packaging.</strong> When compiled as PIC, the code must not rely on absolute addresses or runtime imports.</li>
+      </ul>
+
+      <h2>Conclusion</h2>
+      <p>Call stack spoofing is one of the techniques that separate a basic C2 agent from one that survives modern EDR inspection. Indirect syscalls handle the instruction pointer; call stack spoofing handles the stack. Together they make a syscall look like it came from a normal thread inside a normal process. That is the baseline for serious offensive tooling on Windows.</p>
+    </div>
+
+    <footer class="post-foot">
+      <a href="../blog.html">← Back to blog</a>
+    </footer>
+  </article>
+</main>
+
+<footer><div>© <span id="yr"></span> Wiktor Zaremba — red team · malware dev · AI security</div></footer>
+<script src="../assets/main.js" defer></script>
+</body>
+</html>
