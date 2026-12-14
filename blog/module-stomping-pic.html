@@ -163,6 +163,11 @@ x64:
       <p>Module stomping is one of the classic techniques for hiding executable code inside a legitimate module. It avoids the <code>VirtualAlloc(PAGE_EXECUTE_READWRITE)</code> pattern that EDRs watch for, and it makes the payload's instruction pointer point into a signed system DLL. Combined with PIC packaging and unwind data relocation, it produces a loader that is harder to detect than a naive <code>VirtualAlloc</code> + <code>CreateThread</code> chain.</p>
 
       <p>The code in this article is based on the Tradecraft Garden module stomping example. The full implementation, including the Crystal Palace spec and the PIC services, is available in the repository linked below.</p>
+          <h2>References</h2>
+      <ul>
+        <li><a href="https://tradecraftgarden.org/modulestomp.html" target="_blank" rel="noopener">Tradecraft Garden — Module Stomping</a> — original technique description</li>
+        <li><a href="https://github.com/Cobalt-Strike/eden" target="_blank" rel="noopener">Cobalt Strike — eden</a> — PIC callgate framework</li>
+      </ul>
     </div>
 
     <footer class="post-foot">
