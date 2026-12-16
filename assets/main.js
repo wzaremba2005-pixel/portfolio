@@ -54,3 +54,12 @@ document.querySelectorAll('form[data-report]').forEach(form => {
   });
 });
 document.getElementById('print-cv')?.addEventListener('click', () => window.print());
+
+// Fallback dla obrazków certów, gdy plik nie istnieje
+document.querySelectorAll('.cert-img img').forEach(img => {
+  img.addEventListener('error', () => {
+    img.style.display = 'none';
+    const ph = img.nextElementSibling;
+    if (ph) ph.style.display = 'flex';
+  });
+});
